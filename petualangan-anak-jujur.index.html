@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Petualangan Kejujuran - PAI Kelas 5</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background-color: #16324f;
+      color: #1b2838;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      min-height: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      display: table;
+      table-layout: fixed;
+    }
+
+    .hud {
+      background: #ffffff;
+      border: 3px solid #2b6cb0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .hud-title {
+      float: left;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a365d;
+      line-height: 32px;
+    }
+
+    .hud-stats {
+      float: right;
+      line-height: 32px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ebf8ff;
+      border: 1px solid #90cdf4;
+      color: #2c5282;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #2b6cb0;
+      color: #ffffff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn:hover, .btn:focus {
+      background: #2c5282;
+    }
+
+    .btn-secondary {
+      background: #4a5568;
+    }
+
+    .btn-success {
+      background: #2f855a;
+    }
+
+    .game-box {
+      position: relative;
+      width: 100%;
+      background: #e6fffa;
+      border: 3px solid #2c7a7b;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 420px;
+      background: #c6f6d5;
+    }
+
+    .controls {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 2px solid #cbd5e0;
+      border-radius: 12px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .dpad {
+      float: left;
+      width: 196px;
+      text-align: center;
+    }
+
+    .dpad-row {
+      margin-bottom: 6px;
+    }
+
+    .dpad .btn {
+      width: 58px;
+      height: 44px;
+      padding: 0;
+      margin: 0 2px;
+    }
+
+    .action-panel {
+      float: right;
+      text-align: right;
+    }
+
+    .action-panel .btn {
+      height: 44px;
+      padding: 0 18px;
+      margin-left: 6px;
+    }
+
+    .helper-text {
+      clear: both;
+      padding-top: 8px;
+      font-size: 13px;
+      color: #4a5568;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-card {
+      max-width: 560px;
+      margin: 40px auto 0 auto;
+      background: #ffffff;
+      border: 3px solid #2b6cb0;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .modal-title {
+      margin: 0 0 8px 0;
+      font-size: 19px;
+      color: #1a365d;
+    }
+
+    .modal-desc {
+      margin: 0 0 14px 0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #f7fafc;
+      color: #1a202c;
+      border: 2px solid #cbd5e0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .option-btn:hover {
+      border-color: #2b6cb0;
+      background: #ebf8ff;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .feedback.err {
+      display: block;
+      background: #fed7d7;
+      color: #742a2a;
+    }
+
+    @media (max-width: 640px) {
+      .hud-title, .hud-stats, .dpad, .action-panel {
+        float: none;
+        width: 100%;
+        text-align: center;
+      }
+      .hud-stats {
+        margin-top: 6px;
+      }
+      .action-panel {
+        margin-top: 10px;
+      }
+      #gameCanvas {
+        height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="hud">
+      <div class="hud-title">Petualangan Kejujuran</div>
+      <div class="hud-stats">
+        <span class="badge" id="scoreBadge">Skor: 0</span>
+        <span class="badge" id="doneBadge">Misi: 0/3</span>
+        <button type="button" class="btn btn-secondary" id="audioBtn">Suara: ON</button>
+        <button type="button" class="btn" id="resetBtn">Ulang</button>
+      </div>
+    </div>
+
+    <div class="game-box">
+      <canvas id="gameCanvas" width="900" height="420"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="dpad">
+        <div class="dpad-row">
+          <button type="button" class="btn" data-dir="up">Atas</button>
+        </div>
+        <div class="dpad-row">
+          <button type="button" class="btn" data-dir="left">Kiri</button>
+          <button type="button" class="btn" data-dir="down">Bawah</button>
+          <button type="button" class="btn" data-dir="right">Kanan</button>
+        </div>
+      </div>
+
+      <div class="action-panel">
+        <button type="button" class="btn btn-success" id="talkBtn">Bicara</button>
+      </div>
+
+      <div class="helper-text" id="statusText">
+        Dekati tokoh (lingkaran berwarna) lalu tekan <strong>Bicara</strong>. Bisa pakai tombol panah / WASD atau tombol di layar.
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">Tantangan</h2>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div id="modalOptions"></div>
+      <div class="feedback" id="modalFeedback"></div>
+      <div style="margin-top: 12px; text-align: right;">
+        <button type="button" class="btn btn-secondary" id="closeModalBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById("gameCanvas");
+      var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+      if (!ctx) return;
+
+      var raf = window.requestAnimationFrame ||
+        window.webkitRequestAnimationFrame ||
+        window.mozRequestAnimationFrame ||
+        function (cb) { return window.setTimeout(cb, 16); };
+
+      var soundEnabled = true;
+      var audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundEnabled) return;
+        try {
+          var AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return;
+          if (!audioCtx) audioCtx = new AudioCtor();
+          if (audioCtx.state === "suspended" && audioCtx.resume) {
+            var p = audioCtx.resume();
+            if (p && p.catch) p.catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      function playTone(freq, duration) {
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          if (!audioCtx || !audioCtx.createOscillator) return;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.06;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          window.setTimeout(function () {
+            try { osc.stop(); } catch (e) {}
+          }, duration || 160);
+        } catch (e) {}
+      }
+
+      var player = { x: 110, y: 210, r: 18, speed: 4.5 };
+      var pressed = { up: false, down: false, left: false, right: false };
+      var score = 0;
+      var activeNpc = null;
+
+      var npcs = [
+        {
+          id: "budi",
+          name: "Budi (Kantin Sekolah)",
+          color: "#dd6b20",
+          x: 320,
+          y: 120,
+          done: false,
+          question: "Kembalian jajananmu berlebih Rp5.000. Sikap jujur yang tepat adalah...",
+          options: [
+            { text: "Mengembalikannya kepada penjaga kantin", ok: true },
+            { text: "Menyimpannya karena tidak ada yang melihat", ok: false },
+            { text: "Membelikan permen untuk teman", ok: false }
+          ],
+          feedbackOk: "Benar! Mengembalikan kelebihan uang adalah wujud amanah.",
+          feedbackErr: "Kurang tepat. Kelebihan uang bukan hak kita."
+        },
+        {
+          id: "siti",
+          name: "Siti (Ruang Kelas)",
+          color: "#805ad5",
+          x: 560,
+          y: 300,
+          done: false,
+          question: "Kamu tidak sengaja memecahkan pot bunga kelas. Apa yang sebaiknya dilakukan?",
+          options: [
+            { text: "Menyalahkan teman yang duduk di dekatnya", ok: false },
+            { text: "Mengakui kepada guru dan ikut merapikan", ok: true },
+            { text: "Diam saja dan pura-pura tidak tahu", ok: false }
+          ],
+          feedbackOk: "Tepat! Mengakui kesalahan melatih keberanian dan kejujuran.",
+          feedbackErr: "Coba pikirkan lagi, menutupi kesalahan bukan sikap jujur."
+        },
+        {
+          id: "pak_ali",
+          name: "Pak Ali (Perpustakaan)",
+          color: "#2b6cb0",
+          x: 760,
+          y: 160,
+          done: false,
+          question: "Saat ujian PAI, teman meminta jawaban. Sikapmu adalah...",
+          options: [
+            { text: "Menolak dengan sopan dan mengerjakan sendiri", ok: true },
+            { text: "Mengirim kertas jawaban diam-diam", ok: false },
+            { text: "Menyuruhnya menyontek buku catatan", ok: false }
+          ],
+          feedbackOk: "Mantap! Kejujuran saat ujian membawa keberkahan ilmu.",
+          feedbackErr: "Menyontek merugikan diri sendiri dan melanggar kejujuran."
+        }
+      ];
+
+      function updateHud() {
+        var doneCount = 0;
+        for (var i = 0; i < npcs.length; i++) {
+          if (npcs[i].done) doneCount++;
+        }
+        document.getElementById("scoreBadge").innerHTML = "Skor: " + score;
+        document.getElementById("doneBadge").innerHTML = "Misi: " + doneCount + "/" + npcs.length;
+      }
+
+      function findNearestNpc() {
+        var i, dx, dy, dist;
+        for (i = 0; i < npcs.length; i++) {
+          dx = player.x - npcs[i].x;
+          dy = player.y - npcs[i].y;
+          dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist <= 62) return npcs[i];
+        }
+        return null;
+      }
+
+      function openNpcModal(npc) {
+        activeNpc = npc;
+        var backdrop = document.getElementById("modalBackdrop");
+        var optionsBox = document.getElementById("modalOptions");
+        var feedback = document.getElementById("modalFeedback");
+
+        document.getElementById("modalTitle").innerHTML = npc.name;
+        document.getElementById("modalDesc").innerHTML = npc.question;
+        feedback.className = "feedback";
+        feedback.innerHTML = "";
+        optionsBox.innerHTML = "";
+
+        for (var i = 0; i < npc.options.length; i++) {
+          (function (opt) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.innerHTML = opt.text;
+            btn.onclick = function () {
+              ensureAudio();
+              if (opt.ok) {
+                if (!npc.done) {
+                  npc.done = true;
+                  score += 30;
+                  updateHud();
+                }
+                feedback.className = "feedback ok";
+                feedback.innerHTML = npc.feedbackOk;
+                playTone(660, 180);
+              } else {
+                feedback.className = "feedback err";
+                feedback.innerHTML = npc.feedbackErr;
+                playTone(240, 220);
+              }
+            };
+            optionsBox.appendChild(btn);
+          })(npc.options[i]);
+        }
+
+        backdrop.style.display = "block";
+      }
+
+      function closeModal() {
+        document.getElementById("modalBackdrop").style.display = "none";
+        activeNpc = null;
+      }
+
+      function resetGame() {
+        player.x = 110;
+        player.y = 210;
+        score = 0;
+        for (var i = 0; i < npcs.length; i++) npcs[i].done = false;
+        closeModal();
+        updateHud();
+      }
+
+      function bindHoldButton(btn, dir) {
+        function down(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          ensureAudio();
+          pressed[dir] = true;
+        }
+        function up() {
+          pressed[dir] = false;
+        }
+        btn.onmousedown = down;
+        btn.ontouchstart = down;
+        btn.onmouseup = up;
+        btn.onmouseleave = up;
+        btn.ontouchend = up;
+        btn.ontouchcancel = up;
+      }
+
+      var dirButtons = document.querySelectorAll("[data-dir]");
+      for (var i = 0; i < dirButtons.length; i++) {
+        bindHoldButton(dirButtons[i], dirButtons[i].getAttribute("data-dir"));
+      }
+
+      document.getElementById("talkBtn").onclick = function () {
+        ensureAudio();
+        var near = findNearestNpc();
+        if (near) {
+          openNpcModal(near);
+        } else {
+          document.getElementById("statusText").innerHTML = "Belum ada tokoh di dekatmu. Gerakkan pemain mendekati lingkaran berwarna.";
+        }
+      };
+
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("resetBtn").onclick = resetGame;
+      document.getElementById("audioBtn").onclick = function () {
+        soundEnabled = !soundEnabled;
+        this.innerHTML = soundEnabled ? "Suara: ON" : "Suara: OFF";
+        if (soundEnabled) playTone(520, 120);
+      };
+
+      window.onkeydown = function (e) {
+        var code = e.keyCode || e.which;
+        if (code === 38 || code === 87) pressed.up = true;
+        if (code === 40 || code === 83) pressed.down = true;
+        if (code === 37 || code === 65) pressed.left = true;
+        if (code === 39 || code === 68) pressed.right = true;
+        if (code === 13 || code === 32) {
+          if (document.getElementById("modalBackdrop").style.display === "block") return;
+          var near = findNearestNpc();
+          if (near) openNpcModal(near);
+        }
+        if (code === 27) closeModal();
+      };
+
+      window.onkeyup = function (e) {
+        var code = e.keyCode || e.which;
+        if (code === 38 || code === 87) pressed.up = false;
+        if (code === 40 || code === 83) pressed.down = false;
+        if (code === 37 || code === 65) pressed.left = false;
+        if (code === 39 || code === 68) pressed.right = false;
+      };
+
+      function update() {
+        if (activeNpc) return;
+        if (pressed.up) player.y -= player.speed;
+        if (pressed.down) player.y += player.speed;
+        if (pressed.left) player.x -= player.speed;
+        if (pressed.right) player.x += player.speed;
+
+        if (player.x < player.r + 8) player.x = player.r + 8;
+        if (player.x > canvas.width - player.r - 8) player.x = canvas.width - player.r - 8;
+        if (player.y < player.r + 8) player.y = player.r + 8;
+        if (player.y > canvas.height - player.r - 8) player.y = canvas.height - player.r - 8;
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#fefcbf";
+        ctx.fillRect(60, 185, 780, 50);
+        ctx.fillRect(300, 100, 48, 220);
+        ctx.fillRect(540, 140, 48, 200);
+
+        for (var i = 0; i < npcs.length; i++) {
+          var n = npcs[i];
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = n.done ? "#38a169" : n.color;
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+
+          ctx.fillStyle = "#1a202c";
+          ctx.font = "bold 13px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText(n.name.split(" ")[0] + (n.done ? " (OK)" : ""), n.x, n.y - 30);
+        }
+
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#e53e3e";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.fillStyle = "#1a202c";
+        ctx.font = "bold 13px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Kamu", player.x, player.y - 26);
+      }
+
+      function loop() {
+        update();
+        draw();
+        raf(loop);
+      }
+
+      updateHud();
+      loop();
+    })();
+  </script>
+</body>
+</html>
